@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Clock</title>
+  <style>
+    /* 1. CSS Variables (Themes ke liye) */
+    :root {
+      --bg: linear-gradient(135deg, #0f172a, #1e293b);
+      --card: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.15);
+    }
+
+    body.theme-green {
+      --bg: linear-gradient(135deg, #052e16, #064e3b);
+      --accent: #4ade80;
+    }
+
+    body.theme-sunset {
+      --bg: linear-gradient(135deg, #4c1d95, #be185d);
+      --accent: #fbbf24;
+    }
+
+    /* 2. Reset & Layout */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      transition: background 0.3s ease;
+    }
+
+    /* 3. Glassmorphism Card */
+    .clock-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 20px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 4. Time Display (Gradient text) */
+    .time {
+      font-size: 3.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ampm {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    .date {
+      margin-top: 8px;
+      font-size: 1rem;
+      opacity: 0.85;
+    }
+
+    /* 5. Interactive Controls */
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* 6. Small Mobile Fit (320px) */
+    @media (max-width: 360px) {
+      .time {
+        font-size: 2.3rem;
+      }
+      .clock-card {
+        padding: 20px 14px;
+      }
+      button {
+        font-size: 0.8rem;
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="clock-card">
+    <div>
+      <span class="time" id="time">00:00:00</span>
+      <span class="ampm" id="ampm">AM</span>
+    </div>
+    <p class="date" id="date">Loading date...</p>
+
+    <div class="controls">
+      <button id="toggleFormat">24-Hour</button>
+      <button id="toggleSeconds">Hide Seconds</button>
+      <button id="themeBtn">Change Theme</button>
+    </div>
+  </main>
+
+  <script>
+    // DOM Elements
+    const timeEl = document.getElementById("time");
+    const ampmEl = document.getElementById("ampm");
+    const dateEl = document.getElementById("date");
+    const toggleFormatBtn = document.getElementById("toggleFormat");
+    const toggleSecondsBtn = document.getElementById("toggleSeconds");
+    const themeBtn = document.getElementById("themeBtn");
+
+    // State
+    let is24Hour = false;
+    let showSeconds = true;
+    const themes = ["", "theme-green", "theme-sunset"];
+    let themeIndex = 0;
+
+    // Helper: 9 ko "09" banane ke liye
+    const pad = (num) => String(num).padStart(2, "0");
+
+    // Main Clock Function
+    const updateClock = () => {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = pad(now.getMinutes());
+      const seconds = pad(now.getSeconds());
+
+      if (is24Hour) {
+        ampmEl.textContent = "";
+      } else {
+        ampmEl.textContent = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12 || 12;
+      }
+
+      const h = pad(hours);
+      timeEl.textContent = showSeconds ? `${h}:${minutes}:${seconds}` : `${h}:${minutes}`;
+
+      dateEl.textContent = now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    };
+
+    // Button Events
+    toggleFormatBtn.addEventListener("click", () => {
+      is24Hour = !is24Hour;
+      toggleFormatBtn.textContent = is24Hour ? "12-Hour" : "24-Hour";
+      updateClock();
+    });
+
+    toggleSecondsBtn.addEventListener("click", () => {
+      showSeconds = !showSeconds;
+      toggleSecondsBtn.textContent = showSeconds ? "Hide Seconds" : "Show Seconds";
+      updateClock();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.body.className = themes[themeIndex];
+    });
+
+    // Run immediately + every 1 second
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+
+</body>
+</html>
+    
+</body>
+</html>
